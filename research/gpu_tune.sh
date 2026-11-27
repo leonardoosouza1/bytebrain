@@ -7,6 +7,8 @@
 #   uninstall  remove the services, fan back to auto
 #   status     show clocks, offset, fan, temps
 #   reset      stock voltage/clock, fan auto
+#   safe [mV] [sclkMHz]  optional undervolt offset and sclk cap + power cap at the minimum the card allows (188 W)
+#              + junction fan curve; boot unit should call this (user 2026-11-05: hotspot ~100 C for hours)
 #
 # RDNA2 on Linux has no editable firmware fan curve (no gpu_od/fan_ctrl), so "fancurve"
 # drives pwm itself: it never goes below the firmware's behaviour at high temp, ramps
@@ -21,7 +23,7 @@ H=$(ls -d $D/hwmon/hwmon*)
 
 # junction temp (C) -> pwm (0-255); linear between points
 CURVE_T=(50 60 70 80 88 95)
-CURVE_P=(54 81 117 162 207 230)   # -10% vs first curve (user 2026-10-21)
+CURVE_P=(46 69 99 138 207 240)   # 11-05: quiet below 80 C (-15%), full above 88 C (junction hit 101 C at 180 W with 196 top)
 
 curve_pwm() {
   local t=$1 n=${#CURVE_T[@]} i
@@ -124,6 +126,18 @@ EOF
     echo "mclk now: $(grep '\*' $D/pp_dpm_mclk)  sclk now: $(grep '\*' $D/pp_dpm_sclk)"
     echo "edge=$(( $(cat $H/temp1_input)/1000 ))C junction=$(( $(cat $H/temp2_input)/1000 ))C power=$(( $(cat $H/power1_average)/1000000 ))W"
     ;;
+  safe)
+    # optional 2nd arg: voltage offset in mV (e.g. -75); optional 3rd arg: sclk max in MHz (e.g. 2300, 11-06 summer heat)
+    test -e $D/pp_od_clk_voltage && { echo r > $D/pp_od_clk_voltage; [ -n "${2:-}" ] && echo "vo ${2}" > $D/pp_od_clk_voltage; [ -n "${3:-}" ] && echo "s 1 ${3}" > $D/pp_od_clk_voltage; echo c > $D/pp_od_clk_voltage; }
+    echo manual > $D/power_dpm_force_performance_level
+    echo "0 1 2 3" > $D/pp_dpm_mclk || true
+    cap_min=$(cat $H/power1_cap_min)
+    echo "$cap_min" > $H/power1_cap
+    echo "power cap: $(( $(cat $H/power1_cap)/1000000 )) W (min $(( cap_min/1000000 )) max $(( $(cat $H/power1_cap_max)/1000000 )))"
+    # --no-block: the fan unit is ordered After=gpu-tune, so a blocking start from inside gpu-tune deadlocks at boot (11-06)
+    systemctl start --no-block gpu-fan-curve.service || echo "WARN: fan curve service did not start"
+    /bin/bash "$SELF" status
+    ;;
   reset)
     echo r > $D/pp_od_clk_voltage
     echo c > $D/pp_od_clk_voltage
@@ -132,6 +146,6 @@ EOF
     echo "defaults restored"
     ;;
   *)
-    echo "usage: sudo bash $SELF grub|apply|fancurve|install|uninstall|status|reset"; exit 1
+    echo "usage: sudo bash $SELF grub|apply|safe|fancurve|install|uninstall|status|reset"; exit 1
     ;;
 esac

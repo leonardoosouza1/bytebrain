@@ -1,5 +1,9 @@
 # Pipeline validation — the belt, who is to blame, and the judges (ledger #36–#41)
 
+> **Errata 2026-10-30 (belt-anatomy review, `META/handbook-llm/concepts/belt-anatomy.md` C1/C2):** writer params
+> measured 13,452 (chain, ternary d32) and 45,358 (calc), not "13k-60k". The live belt and eco58 use the
+> Qwen2.5-Coder-0.5B LoRA s5 understander (A .9777); Qwen-3B is now only a judge. Text below is the 10-26 state.
+
 Written 2026-10-26 at Leonardo's request (voice message, ledger #36–#40):
 "o Sonnet vai ser o avaliador final do quanto que o Queen errou... seguindo uma verdade, que é a regra",
 "é uma esteira... um erro de um vai refletir no outro... validadores nesse loop que façam voltar",

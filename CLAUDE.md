@@ -12,6 +12,8 @@
    budgets; a CPU smoke is never a verdict. Agents: Opus only for code, full-context briefs; their code gets your
    diff read + an independent Opus code review/QA + your re-check of the headline number BEFORE you report it.
    A negative needs the own-bug check and the review first, then adapt and rerun.
+0b. RUST NOW (Leonardo, 10-30): every NEW test is Rust in ~/projects/LLM/iara-lab; Python only for third-party
+   ready-made code and the already-queued jobs.
 1. First read research/pycode/USER-REQUESTS.md, then README section 7.
 2. Any idea or request from Leonardo becomes a ledger row, his words quoted, in the SAME turn.
 3. Every work turn starts with "Working on #N". OPEN items run oldest-first unless he reorders.

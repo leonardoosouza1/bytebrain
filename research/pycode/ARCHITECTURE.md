@@ -1,5 +1,8 @@
 # ARCHITECTURE — do mundo sintético ao especialista em Python (ledger #27–#30)
 
+> **Errata 2026-10-30:** "no blockaddr não há self-training" is outdated: eco58/eco58b keep training the planners
+> in the loop (`cont_planner_calc`, `J.cont_planner`). See `META/handbook-llm/concepts/belt-anatomy.md` C6.
+
 Escrito 2026-10-26, só papel (nada rodado). Responde: "como treina? ajusta os pesos? cadê o banco de τ infinito?
 como vira especialista em Python, macro e micro, pedido em pt-BR, Qwen/Sonnet como juiz, quanto da função está
 correta?". Leia junto: `USER-REQUESTS.md`, `GUESS-AND-DERIVE.md`, `README.md` §7.
